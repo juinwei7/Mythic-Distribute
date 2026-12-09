@@ -48,7 +48,8 @@ public class EventManager implements Listener {
     private static final Map<UUID, String> trackedBosses = new HashMap<>();
 
     // 玩家對 Boss 傷害時紀錄（近戰，以及玩家射出的弓箭、三叉戟等投射物）
-    @EventHandler
+    // 排在最後、略過被取消的：SX（HIGH）的暴擊加成、MythicMobs（HIGHEST）的減傷與護盾都算完才記（docs/SPEC.md）
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEntityDamage(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof LivingEntity target)) return;
         Player player = damagingPlayer(event.getDamager());
