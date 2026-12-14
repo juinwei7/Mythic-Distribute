@@ -7,5 +7,6 @@ depend:
 softdepend:
   - Player-Data
   - PlaceholderAPI
+  - hu_api
 commands:
   mythicDistribute: {}

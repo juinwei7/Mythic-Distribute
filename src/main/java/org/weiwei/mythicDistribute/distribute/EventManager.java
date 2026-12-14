@@ -127,6 +127,8 @@ public class EventManager implements Listener {
 
         // 已得獎的玩家 UUID 清單（避免重複得獎）
         Set<UUID> rewarded = new HashSet<>();
+        // 被 hu_guard 降掉落的人：這隻頭目抽一次，沒抽中就不跑物品、錢類指令（docs/SPEC.md「開掛降掉落」）
+        GuardPenalty penalty = new GuardPenalty(distribution.getName());
 
         // 分發 top 排名獎勵
         for (RewardDistribution.RewardGroup rewardGroup : topList) {
@@ -136,9 +138,7 @@ public class EventManager implements Listener {
                 UUID playerId = dc.getPlayerUUID();
                 Player player = Bukkit.getPlayer(playerId);
                 if (player != null && player.isOnline()) {
-                    for (String cmd : rewardGroup.getCommand()) {
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd.replace("%player%", player.getName()));
-                    }
+                    penalty.run(player, rewardGroup.getCommand());
                     rewarded.add(playerId); // 加入已領獎清單
                     sendMessage(player, Message.SEND_PRIZES__PLAYER__TOP, distribution, dc);
                 }
@@ -154,9 +154,7 @@ public class EventManager implements Listener {
                 if (dc.getTotalDamage() >= pr.getMin_damage()) {
                     Player player = Bukkit.getPlayer(playerId);
                     if (player != null && player.isOnline()) {
-                        for (String cmd : pr.getCommand()) {
-                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd.replace("%player%", player.getName()));
-                        }
+                        penalty.run(player, pr.getCommand());
                         sendMessage(player, Message.SEND_PRIZES__PLAYER__PARTICIPANTS, distribution, dc);
                     }
                 }
@@ -164,10 +162,10 @@ public class EventManager implements Listener {
         }
 
         // 每日首殺加碼（本週加成副本跑兩次）
-        handleDailyFirst(distribution, damageList, rewarded);
+        handleDailyFirst(distribution, damageList, rewarded, penalty);
 
         // 本週加成副本：每人每天前幾次多發一份
-        FeaturedBonus.handle(distribution, damageList, rewarded);
+        FeaturedBonus.handle(distribution, damageList, rewarded, penalty);
 
         // 一起打的人（整場送一次名單）
         handleParty(mobId, distribution, damageList);
@@ -186,7 +184,7 @@ public class EventManager implements Listener {
      * 每日首殺加碼：拿到排名獎、或總傷害達參與門檻的在線玩家，每個 group（副本）每天第一次多發一份。
      * 參考 Wynncraft Raid 的「每日首通加碼、不鎖次數」：之後照常打、照常領原本的獎勵。
      */
-    private void handleDailyFirst(RewardDistribution distribution, List<DamageCalculation> damageList, Set<UUID> topRewarded) {
+    private void handleDailyFirst(RewardDistribution distribution, List<DamageCalculation> damageList, Set<UUID> topRewarded, GuardPenalty penalty) {
         RewardDistribution.DailyFirst dailyFirst = distribution.getDailyFirst();
         if (dailyFirst == null || dailyFirst.getCommand() == null || dailyFirst.getCommand().isEmpty()) return;
 
@@ -199,14 +197,13 @@ public class EventManager implements Listener {
 
             Player player = Bukkit.getPlayer(playerId);
             if (player == null || !player.isOnline()) continue;
+            // 被降掉落沒抽中也算用掉，不然一直重打等於提高機率；提示寫了遊戲幣、印記，被擋就不送
             if (!DailyFirstTracker.tryClaim(dailyFirst.getGroup(), playerId)) continue;
 
             for (int i = 0; i < repeat; i++) {
-                for (String cmd : dailyFirst.getCommand()) {
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd.replace("%player%", player.getName()));
-                }
+                penalty.run(player, dailyFirst.getCommand());
             }
-            if (dailyFirst.getMessage() != null && !dailyFirst.getMessage().isBlank()) {
+            if (!penalty.cut(player) && dailyFirst.getMessage() != null && !dailyFirst.getMessage().isBlank()) {
                 String suffix = repeat > 1 ? "&d（本週加成 ×" + repeat + "）" : "";
                 player.sendMessage(ColorConversion.translateHexCodes(dailyFirst.getMessage() + suffix));
             }

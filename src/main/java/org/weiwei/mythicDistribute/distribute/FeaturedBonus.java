@@ -112,7 +112,7 @@ final class FeaturedBonus {
     }
 
     /** 加成副本的 BOSS 倒下時，符合資格的在線玩家每天前幾次多發一份 */
-    static void handle(RewardDistribution distribution, List<DamageCalculation> damageList, Set<UUID> topRewarded) {
+    static void handle(RewardDistribution distribution, List<DamageCalculation> damageList, Set<UUID> topRewarded, GuardPenalty penalty) {
         RewardDistribution.DailyFirst dailyFirst = distribution.getDailyFirst();
         if (dailyFirst == null || dailyFirst.getGroup() == null) return;
         String group = dailyFirst.getGroup();
@@ -136,10 +136,9 @@ final class FeaturedBonus {
             int count = tryCount(group, playerId, cap);
             if (count == 0) continue;
 
-            for (String cmd : commands) {
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd.replace("%player%", player.getName()));
-            }
-            if (message != null && !message.isBlank()) {
+            penalty.run(player, commands);
+            // 提示寫了物品與印記，被降掉落擋掉時不送（docs/SPEC.md「開掛降掉落」）
+            if (!penalty.cut(player) && message != null && !message.isBlank()) {
                 player.sendMessage(ColorConversion.translateHexCodes(message
                         .replace("%count%", String.valueOf(count))
                         .replace("%cap%", String.valueOf(cap))

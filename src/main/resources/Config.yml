@@ -48,3 +48,18 @@ featured:
 # 頭目墓碑：同一個場地只留最新的一塊碑，同世界這麼多格內別的頭目的碑會被換掉
 tombstone:
   venue_radius: 48
+
+# 開掛降掉落（docs/SPEC.md）：被 hu_guard 降掉落的人每打倒一隻頭目照比例抽一次，沒抽中就不跑下面開頭的指令
+# （排名獎、參加獎、每日首殺、本週加成；execute … run 後面那段也算）。經驗、通行證、任務、動態照跑
+guard:
+  enabled: true
+  loot_prefixes:
+    - 'mm items give'
+    - 'mm i give'
+    - 'money give'
+    - 'dungeoncoin give'
+    - 'points give'
+    - 'minecraft:give'
+    - 'give '
+    - 'sx give'
+    - 'crazycrates give'

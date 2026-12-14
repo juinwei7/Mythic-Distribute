@@ -121,5 +121,21 @@
             <scope>provided</scope>
         </dependency>
 
+        <!--    幻嵐共用介面：只用介面，不打包（伺服器上由 hu_api 外掛提供；開掛降掉落 docs/SPEC.md）    -->
+        <dependency>
+            <groupId>org.weiwei</groupId>
+            <artifactId>hu_api</artifactId>
+            <version>0.1.0</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!--    測試只測純邏輯，不需要 Bukkit    -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>6.0.3</version>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 </project>
