@@ -157,6 +157,8 @@ public class EventManager implements Listener {
                         penalty.run(player, pr.getCommand());
                         sendMessage(player, Message.SEND_PRIZES__PLAYER__PARTICIPANTS, distribution, dc);
                     }
+                } else {
+                    sendShortfall(Bukkit.getPlayer(playerId), distribution, dc.getTotalDamage(), pr.getMin_damage());
                 }
             }
         }
@@ -254,6 +256,20 @@ public class EventManager implements Listener {
                 drops.add(itemStack);
             }
         }
+    }
+
+    /** 傷害沒達參與門檻：告訴本人打了多少、還差多少 */
+    private void sendShortfall(Player player, RewardDistribution distribution, double totalDamage, int minDamage) {
+        if (player == null || !player.isOnline() || !Message.hasList(Message.SEND_PRIZES__PLAYER__NOT_ENOUGH)) return;
+        DamageShortfall.of(totalDamage, minDamage).ifPresent(shortfall -> {
+            for (String line : Message.getStringList(Message.SEND_PRIZES__PLAYER__NOT_ENOUGH)) {
+                player.sendMessage(ColorConversion.translateHexCodes(line
+                        .replace("%boss_name%", distribution.getName())
+                        .replace("%total_damage%", String.format("%,d", shortfall.dealt()))
+                        .replace("%need_damage%", String.format("%,d", shortfall.need()))
+                        .replace("%missing_damage%", String.format("%,d", shortfall.missing()))));
+            }
+        });
     }
 
     // 發送玩家獎勵訊息

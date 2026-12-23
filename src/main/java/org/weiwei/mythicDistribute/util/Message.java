@@ -25,6 +25,7 @@ public enum Message {
 
     SEND_PRIZES__PLAYER__TOP,
     SEND_PRIZES__PLAYER__PARTICIPANTS,
+    SEND_PRIZES__PLAYER__NOT_ENOUGH,
     SEND_PRIZES__BROADCAST__KILL,
 
     ;
@@ -62,6 +63,13 @@ public enum Message {
         return tool.getStringList(loc.toString(), args);
     }
 
+
+    /**
+     * Message.yml 有沒有這個清單（伺服器上的舊檔可能還沒有新的鍵）
+     */
+    public static boolean hasList(Message loc) {
+        return !messages.getStringList(loc.toString().replace("__", ".")).isEmpty();
+    }
 
     /**
      * 發送訊息給玩家(帶前綴)
