@@ -63,9 +63,9 @@ hu_guard 的「一直開外掛就降掉落」（hu_guard docs/SPEC.md §12）只
 ### 規則
 
 - 頭目倒下發完參與獎後，對「有打到、沒拿到排名獎、總傷害低於 `participants.min_damage`」的在線玩家各送一次訊息，只送本人。
-- 內容：打出多少、門檻多少、還差多少。打出的傷害無條件捨去取整數（899.6 顯示 899，不會出現「打了 900、要 900」）；還差＝門檻－顯示的傷害。
+- 內容只有一行：打出多少、門檻多少（使用者 12/23：別太長，還差多少不寫）。打出的傷害無條件捨去取整數（899.6 顯示 899，不會出現「打了 900、要 900」）。
 - 不送的情況：頭目沒有設參與獎或參與獎沒有指令、門檻 ≤1（世界事件那種打到就算）、玩家不在線。
-- 文字在 `Message.yml` 的 `SEND_PRIZES.PLAYER.NOT_ENOUGH`（清單，可多行），可用 `%boss_name%`、`%total_damage%`、`%need_damage%`、`%missing_damage%`。伺服器上的檔案沒有這個鍵或清單是空的＝不送（不會對玩家印出「is not found」）。
+- 文字在 `Message.yml` 的 `SEND_PRIZES.PLAYER.NOT_ENOUGH`（清單，可多行），可用 `%boss_name%`、`%total_damage%`、`%need_damage%`。伺服器上的檔案沒有這個鍵或清單是空的＝不送（不會對玩家印出「is not found」）。
 - 門檻、獎勵、排名都不變。
 
 ### 測試

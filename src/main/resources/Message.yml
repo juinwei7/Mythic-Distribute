@@ -26,9 +26,9 @@ SEND_PRIZES:
       - '&c🩸 總傷害：&f%total_damage% &7| 單次最高：&f%max_damage%'
       - '&a🎁 你獲得了參與獎勵！'
       - '&8&m                                        &r'
-    # 傷害沒達參與門檻時只送給本人；可用 %boss_name% %total_damage% %need_damage% %missing_damage%，整段拿掉就不送
+    # 傷害沒達參與門檻時只送給本人；可用 %boss_name% %total_damage% %need_damage%，整段拿掉就不送
     NOT_ENOUGH:
-      - '&7你對 &c%boss_name% &7打出 &f%total_damage% &7傷害，打到 &f%need_damage% &7才有獎勵，還差 &e%missing_damage%'
+      - '&7你對 &c%boss_name% &7打出 &f%total_damage% &7傷害，滿 &e%need_damage% &7才有獎勵'
 
   BROADCAST:
     KILL:

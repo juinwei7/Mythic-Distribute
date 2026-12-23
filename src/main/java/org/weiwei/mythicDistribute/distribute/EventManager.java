@@ -258,7 +258,7 @@ public class EventManager implements Listener {
         }
     }
 
-    /** 傷害沒達參與門檻：告訴本人打了多少、還差多少 */
+    /** 傷害沒達參與門檻：告訴本人打了多少、門檻多少 */
     private void sendShortfall(Player player, RewardDistribution distribution, double totalDamage, int minDamage) {
         if (player == null || !player.isOnline() || !Message.hasList(Message.SEND_PRIZES__PLAYER__NOT_ENOUGH)) return;
         DamageShortfall.of(totalDamage, minDamage).ifPresent(shortfall -> {
@@ -266,8 +266,7 @@ public class EventManager implements Listener {
                 player.sendMessage(ColorConversion.translateHexCodes(line
                         .replace("%boss_name%", distribution.getName())
                         .replace("%total_damage%", String.format("%,d", shortfall.dealt()))
-                        .replace("%need_damage%", String.format("%,d", shortfall.need()))
-                        .replace("%missing_damage%", String.format("%,d", shortfall.missing()))));
+                        .replace("%need_damage%", String.format("%,d", shortfall.need()))));
             }
         });
     }

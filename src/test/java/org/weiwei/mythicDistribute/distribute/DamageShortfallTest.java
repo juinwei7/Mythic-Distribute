@@ -17,8 +17,8 @@ class DamageShortfallTest {
 
     @Test
     void roundsDownSoItNeverLooksReached() {
-        assertEquals(Optional.of(new DamageShortfall(899, 900, 1)), DamageShortfall.of(899.6, 900));
-        assertEquals(Optional.of(new DamageShortfall(412, 900, 488)), DamageShortfall.of(412.3, 900));
+        assertEquals(Optional.of(new DamageShortfall(899, 900)), DamageShortfall.of(899.6, 900));
+        assertEquals(Optional.of(new DamageShortfall(412, 900)), DamageShortfall.of(412.3, 900));
     }
 
     @Test
@@ -29,7 +29,7 @@ class DamageShortfallTest {
 
     @Test
     void zeroOrNegativeDamageShowsZero() {
-        assertEquals(Optional.of(new DamageShortfall(0, 180, 180)), DamageShortfall.of(0, 180));
-        assertEquals(Optional.of(new DamageShortfall(0, 180, 180)), DamageShortfall.of(-3, 180));
+        assertEquals(Optional.of(new DamageShortfall(0, 180)), DamageShortfall.of(0, 180));
+        assertEquals(Optional.of(new DamageShortfall(0, 180)), DamageShortfall.of(-3, 180));
     }
 }
